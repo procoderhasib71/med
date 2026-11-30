@@ -14,3 +14,6 @@ yarn-error.log*
 .turbo
 *.tsbuildinfo
 next-env.d.ts
+data/questions.db
+data/questions.db.tmp
+data/questions.db-*

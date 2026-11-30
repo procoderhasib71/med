@@ -1,5 +1,6 @@
 import { turso } from '@/lib/turso';
 import { questionTable, tableOfId } from '@/lib/questionTable';
+import { applyQuestionOverride } from '@/lib/questionsDb';
 import { clearServerCache } from '@/app/qbank/actions';
 
 // টেবিলগুলো মাছরাঙা বটের migration (007_mcq.sql) বানায়, একই Turso DB তে।
@@ -20,6 +21,7 @@ async function backupAndSet(questionId: string, field: 'correct_option' | 'expla
         },
         { sql: `UPDATE ${tableOfId(questionId)} SET ${field} = ?${setError} WHERE id = ?`, args: [value, questionId] },
     ], 'write');
+    applyQuestionOverride(questionId, { [field]: value, ...(field === 'correct_option' ? { error: 'Fixed by admin' } : {}) });
     await clearServerCache();
     return old;
 }
@@ -124,6 +126,9 @@ async function applyFields(questionId: string, edits: Partial<Record<Editable, s
     const sets = [...changed.map((f) => `${f} = ?`), 'error = ?'];
     stmts.push({ sql: `UPDATE ${tableOfId(questionId)} SET ${sets.join(', ')} WHERE id = ?`, args: [...changed.map((f) => String(edits[f])), status, questionId] });
     await turso.batch(stmts, 'write');
+    const overridePatch: Record<string, string> = { error: status };
+    for (const f of changed) overridePatch[f] = String(edits[f]);
+    applyQuestionOverride(questionId, overridePatch);
     await clearServerCache();
     return changed;
 }

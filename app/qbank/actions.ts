@@ -1,7 +1,7 @@
 'use server';
 
 import { questionTable, tableOfId, QUESTION_TABLES } from '@/lib/questionTable';
-import { turso } from '@/lib/turso';
+import { questionsDb, mergeQuestionOverride } from '@/lib/questionsDb';
 import { currentPlatform } from '@/lib/currentPlatform';
 import { visibleSql } from '@/lib/questionVisibility';
 
@@ -81,9 +81,9 @@ export async function fetchFilteredQuestions(page: number, filters: any): Promis
     sql += ` ORDER BY id ASC LIMIT ${limit} OFFSET ${offset}`;
 
     try {
-        const result = await turso.execute({ sql, args });
+        const result = await questionsDb.execute({ sql, args });
 
-        const questions: Question[] = result.rows.map((row) => ({
+        const questions: Question[] = result.rows.map((row) => mergeQuestionOverride({
             id: String(row.id || ''),
             subject: String(row.subject || ''),
             chapter: String(row.chapter || ''),
@@ -151,9 +151,9 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<Question[]> {
             const sql = `SELECT * FROM ${tableOfId(String(chunk[0]))} WHERE id IN (${placeholders}) AND ${visibleSql()}`;
 
             try {
-                const res = await turso.execute({ sql, args: chunk });
+                const res = await questionsDb.execute({ sql, args: chunk });
                 res.rows.forEach((row) => {
-                    const q: Question = {
+                    const q: Question = mergeQuestionOverride({
                         id: String(row.id || ''),
                         subject: String(row.subject || ''),
                         chapter: String(row.chapter || ''),
@@ -167,7 +167,7 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<Question[]> {
                         explanation: String(row.explanation || ''),
                         tag: String(row.tag || ''),
                         source: String(row.source || ''),
-                    };
+                    });
                     serverSingleIdCache.set(q.id, q);
                     resultMap.set(q.id, q);
                 });

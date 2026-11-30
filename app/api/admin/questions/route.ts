@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@libsql/client';
 import { platformOf, requireAdmin } from '@/lib/serverAuth';
 import { visibleSql } from '@/lib/questionVisibility';
 import { questionTable } from '@/lib/questionTable';
-
-const turso = createClient({
-    url: process.env.TURSO_DATABASE_URL!,
-    authToken: process.env.TURSO_AUTH_TOKEN!,
-});
+import { questionsDb, mergeQuestionOverride } from '@/lib/questionsDb';
 
 export async function GET(req: NextRequest) {
     const admin = await requireAdmin(req);
@@ -61,9 +56,9 @@ export async function GET(req: NextRequest) {
         `;
         args.push(limit);
 
-        const result = await turso.execute({ sql, args });
+        const result = await questionsDb.execute({ sql, args });
 
-        const questions = result.rows.map((row: any) => ({
+        const questions = result.rows.map((row: any) => mergeQuestionOverride({
             id: String(row.id),
             subject: row.subject || '',
             chapter: row.chapter || '',

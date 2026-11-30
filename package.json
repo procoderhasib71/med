@@ -7,10 +7,12 @@
     "lib": "lib"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/prepare-questions-db.mjs && next dev",
+    "prebuild": "node scripts/prepare-questions-db.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "export:questions": "node scripts/export-questions-db.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
