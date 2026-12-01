@@ -22,7 +22,7 @@ type Test = { id: string; title: string; subject: string; duration: number; ques
 const card = 'rounded-2xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800';
 // বিষয়ের নাম দেখে নিজের আইকন আর রং, যাতে এক নজরে চেনা যায়
 const LOOKS: [RegExp, typeof BookOpen, string][] = [
-    [/উদ্ভিদ/, Leaf, 'from-emerald-400 to-green-600'],
+    [/উদ্ভিদ|জীববিজ্ঞান/, Leaf, 'from-emerald-400 to-green-600'],
     [/প্রাণি/, PawPrint, 'from-teal-400 to-cyan-600'],
     [/রসায়ন|রসায়ন/, FlaskConical, 'from-amber-400 to-orange-600'],
     [/পদার্থ/, Atom, 'from-blue-400 to-indigo-600'],

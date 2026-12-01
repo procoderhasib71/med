@@ -1,6 +1,6 @@
 'use client';
 
-import { sortChapters, sortSubjects, sortTopics } from '@/lib/subjectOrder';
+import { SUBJECT_ORDER, sortChapters, sortSubjects, sortTopics } from '@/lib/subjectOrder';
 import { useKeepOnScreen } from '@/lib/useKeepOnScreen';
 import { useState, useRef, useEffect, useCallback, Suspense } from 'react';
 import BrandLoader from '@/components/BrandLoader';
@@ -57,8 +57,11 @@ const syllabusFor = (platform?: string): Syllabus => {
     if (platform === 'ka') return syllabusKa as unknown as Syllabus;
     if (platform === 'kha') return syllabusKha as unknown as Syllabus;
     const common = syllabusData as unknown as Syllabus;
-    if (platform === 'ssc') return { 'পদার্থবিজ্ঞান': common['পদার্থবিজ্ঞান'] };
-    return Object.fromEntries(Object.entries(common).filter(([subject]) => subject !== 'পদার্থবিজ্ঞান')) as Syllabus;
+    const sscSet = new Set(SUBJECT_ORDER.ssc);
+    if (platform === 'ssc') {
+        return Object.fromEntries(Object.entries(common).filter(([subject]) => sscSet.has(subject))) as Syllabus;
+    }
+    return Object.fromEntries(Object.entries(common).filter(([subject]) => !sscSet.has(subject))) as Syllabus;
 };
 
 const emptyFilters = {

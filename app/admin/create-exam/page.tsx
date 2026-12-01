@@ -1,6 +1,6 @@
 'use client';
 
-import { sortChapters, sortSubjects, sortTopics } from '@/lib/subjectOrder';
+import { SUBJECT_ORDER, sortChapters, sortSubjects, sortTopics } from '@/lib/subjectOrder';
 import { useKeepOnScreen } from '@/lib/useKeepOnScreen';
 import React, { useState, useRef, useEffect, useCallback, Suspense } from 'react';
 import BrandLoader from '@/components/BrandLoader';
@@ -120,12 +120,20 @@ function CustomDropdown({ options, value, onChange, placeholder }: CustomDropdow
 
 function AdminCreateExamInner() {
     // ভার্সিটি 'ক' তে অধ্যায়/টপিকের তালিকা আলাদা (পাতা খোলার পরে ঠিকানা/কোর্স দেখে বসে)
-    const [syllabus, setSyllabus] = useState(syllabusData as unknown as Syllabus);
+    const [syllabus, setSyllabus] = useState<Syllabus>(() => {
+        const common = syllabusData as unknown as Syllabus;
+        const sscSet = new Set(SUBJECT_ORDER.ssc);
+        return Object.fromEntries(Object.entries(common).filter(([s]) => !sscSet.has(s))) as Syllabus;
+    });
     useEffect(() => {
         const p = clientPlatform();
         if (p === 'ka') setSyllabus(syllabusKa as unknown as Syllabus);
         if (p === 'kha') setSyllabus(syllabusKha as unknown as Syllabus);
-        if (p === 'ssc') setSyllabus({ 'পদার্থবিজ্ঞান': (syllabusData as unknown as Syllabus)['পদার্থবিজ্ঞান'] });
+        if (p === 'ssc') {
+            const common = syllabusData as unknown as Syllabus;
+            const sscSet = new Set(SUBJECT_ORDER.ssc);
+            setSyllabus(Object.fromEntries(Object.entries(common).filter(([s]) => sscSet.has(s))) as Syllabus);
+        }
     }, []);
     const { isDarkMode, toggleTheme } = useTheme();
     const { t } = useLang();

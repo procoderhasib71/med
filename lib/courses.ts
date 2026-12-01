@@ -41,9 +41,9 @@ export const COURSES = [
         title: 'SSC',
         name: 'SSC',
         url: 'https://app.admcq.com',
-        stats: '3,618 MCQ',
+        stats: '8,840 MCQ',
         accent: 'violet',
-        includes: ['পদার্থবিজ্ঞানের MCQ', 'অধ্যায়ভিত্তিক প্র্যাকটিস', 'ভুল প্রশ্নের তালিকা ও বুকমার্ক'],
+        includes: ['পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞানের MCQ', 'অধ্যায়ভিত্তিক প্র্যাকটিস', 'ভুল প্রশ্নের তালিকা ও বুকমার্ক'],
     },
 ] as const;
 
